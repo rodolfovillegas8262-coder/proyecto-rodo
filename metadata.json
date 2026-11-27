@@ -1,0 +1,6 @@
+{
+  "name": "Pizarrón Kanban de Producción",
+  "description": "Sistema industrial de gestión visual Kanban para seguimiento y control de órdenes de producción.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,70 @@
+<article
+  tabindex="0"
+  role="button"
+  (click)="onCardClick()"
+  (keydown.enter)="onCardClick()"
+  (keydown.space)="$event.preventDefault(); onCardClick()"
+  [class]="
+    'group relative rounded-lg border p-3.5 shadow-xs transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942] hover:shadow-sm ' +
+    cardClasses()
+  "
+  [attr.aria-label]="'Ver detalles de orden ' + order().code + ' ' + order().productName"
+>
+  <div class="flex items-start justify-between gap-2">
+    <span class="font-mono text-sm font-bold tracking-tight text-[#0F2942]">
+      {{ order().code }}
+    </span>
+
+    @if (isDone()) {
+      <span
+        class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700"
+        title="Orden completada"
+      >
+        <mat-icon class="!text-[15px] !w-[15px] !h-[15px] leading-none">check_circle</mat-icon>
+        <span>Lista</span>
+      </span>
+    } @else {
+      <span
+        class="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity text-slate-400 group-hover:text-[#0F2942]"
+        aria-hidden="true"
+      >
+        <mat-icon class="!text-[16px] !w-[16px] !h-[16px] leading-none">edit</mat-icon>
+      </span>
+    }
+  </div>
+
+  <h3 class="mt-1 text-sm font-bold text-slate-900 leading-snug tracking-tight break-words">
+    {{ order().productName }}
+  </h3>
+
+  <p class="mt-1 font-mono text-xs font-medium text-slate-700 tabular-nums">
+    CANT: {{ order().quantity }} PZAS
+  </p>
+
+  <p class="mt-1.5 text-[11px] text-slate-500 truncate">
+    {{ shortLineLabel() }} · {{ order().shift }}
+  </p>
+
+  <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+    <span
+      [class]="
+        'inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-bold tracking-wide ' +
+        priorityBadgeClasses()
+      "
+    >
+      {{ order().priority }}
+    </span>
+
+    @if (canAdvance()) {
+      <button
+        type="button"
+        (click)="onAdvanceClick($event)"
+        [attr.aria-label]="advanceAriaLabel()"
+        [title]="advanceAriaLabel()"
+        class="inline-flex items-center justify-center w-9 h-8 rounded-md border border-slate-200 bg-slate-50 text-[#0F2942] hover:bg-[#0F2942] hover:text-white hover:border-[#0F2942] active:scale-95 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
+      >
+        <mat-icon class="!text-[18px] !w-[18px] !h-[18px] leading-none">arrow_forward</mat-icon>
+      </button>
+    }
+  </div>
+</article>

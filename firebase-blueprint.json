@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "ProductionOrder": {
+      "title": "ProductionOrder",
+      "description": "Orden de producción industrial administrada en el tablero Kanban.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identificador único del documento de la orden."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^OP-[0-9]{1,8}$",
+          "description": "Código consecutivo de la orden de producción (ej. OP-101)."
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nombre del producto a fabricar."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Descripción o especificaciones técnicas de la orden."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Cantidad de piezas solicitadas (mayor a 0)."
+        },
+        "line": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Línea de producción asignada."
+        },
+        "shift": {
+          "type": "string",
+          "enum": ["Matutino", "Vespertino", "Nocturno"],
+          "description": "Turno de producción."
+        },
+        "responsible": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Nombre del responsable de la orden."
+        },
+        "dueDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Fecha de entrega programada en formato YYYY-MM-DD."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["ALTA", "MEDIA", "BAJA"],
+          "description": "Nivel de prioridad de la orden."
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["todo", "in_progress", "quality", "done"],
+          "description": "Etapa actual en el tablero Kanban."
+        },
+        "position": {
+          "type": "integer",
+          "description": "Orden posicional dentro de la columna."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID del usuario propietario de la orden."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de creación del servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de última actualización del servidor."
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "productName",
+        "description",
+        "quantity",
+        "line",
+        "shift",
+        "responsible",
+        "dueDate",
+        "priority",
+        "stage",
+        "position",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/productionOrders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/ProductionOrder"
+      },
+      "description": "Colección de órdenes de producción por propietario autenticado."
+    }
+  }
+}

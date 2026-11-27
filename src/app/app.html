@@ -1,0 +1,294 @@
+<div class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+  <!-- 1. BARRA SUPERIOR -->
+  <header class="bg-[#0F2942] text-white border-b border-slate-800 shadow-xs">
+    <div class="max-w-[1440px] mx-auto px-4 lg:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+          <mat-icon class="text-white !text-[20px] !w-[20px] !h-[20px]">view_kanban</mat-icon>
+        </div>
+        <h1 class="text-base sm:text-xl font-bold tracking-wide text-white whitespace-nowrap truncate">
+          PIZARRÓN KANBAN DE PRODUCCIÓN
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        @if (store.isCloudSyncActive()) {
+          <button
+            type="button"
+            (click)="store.signOutCloud()"
+            title="Conectado a Firebase Firestore. Clic para desconectar."
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-emerald-400/40 bg-emerald-900/40 text-emerald-100 hover:bg-emerald-900/70 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <mat-icon class="!text-[16px] !w-[16px] !h-[16px] text-emerald-300">cloud_done</mat-icon>
+            <span class="hidden sm:inline">{{ store.user()?.displayName || 'Firestore Activo' }}</span>
+            <mat-icon class="!text-[15px] !w-[15px] !h-[15px] text-emerald-200">logout</mat-icon>
+          </button>
+        } @else {
+          <button
+            type="button"
+            (click)="store.signInWithGoogle()"
+            title="Conectar cuenta Google para sincronizar con Firebase Firestore"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/20 bg-white/10 text-slate-100 hover:bg-white/20 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">cloud_upload</mat-icon>
+            <span class="hidden sm:inline">Sincronizar Firestore</span>
+          </button>
+        }
+
+        <button
+          type="button"
+          (click)="openCreateModal()"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-[#0F2942] hover:bg-slate-100 active:scale-[0.99] text-xs sm:text-sm font-bold tracking-wide shadow-xs transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">add</mat-icon>
+          <span>+ NUEVA ORDEN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 lg:px-6 py-4 flex flex-col gap-4">
+    <!-- 2. BARRA DE FILTROS -->
+    <section
+      aria-label="Filtros del tablero"
+      class="bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-2xs"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <!-- Filtro Línea -->
+        <div class="md:col-span-4 flex items-center gap-2.5">
+          <label
+            for="filter-line"
+            class="text-xs font-bold text-[#0F2942] tracking-wide whitespace-nowrap shrink-0"
+          >
+            LÍNEA:
+          </label>
+          <select
+            id="filter-line"
+            [formControl]="lineControl"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50/60 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942] focus:bg-white cursor-pointer"
+          >
+            <option value="ALL">Todas las líneas</option>
+            @for (line of store.availableLines(); track line) {
+              <option [value]="line">{{ line }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Filtro Turno -->
+        <div class="md:col-span-3 flex items-center gap-2.5">
+          <label
+            for="filter-shift"
+            class="text-xs font-bold text-[#0F2942] tracking-wide whitespace-nowrap shrink-0"
+          >
+            TURNO:
+          </label>
+          <select
+            id="filter-shift"
+            [formControl]="shiftControl"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50/60 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942] focus:bg-white cursor-pointer"
+          >
+            <option value="ALL">Todos los turnos</option>
+            @for (shift of shifts; track shift) {
+              <option [value]="shift">{{ shift }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Campo Buscar -->
+        <div class="md:col-span-5 flex items-center gap-2.5">
+          <label
+            for="filter-search"
+            class="text-xs font-bold text-[#0F2942] tracking-wide whitespace-nowrap shrink-0"
+          >
+            BUSCAR:
+          </label>
+          <div class="relative flex-1">
+            <input
+              id="filter-search"
+              type="text"
+              [formControl]="searchControl"
+              placeholder="Código (OP-101) o producto..."
+              class="w-full pl-3 pr-9 py-2 rounded-lg border border-slate-300 bg-slate-50/60 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942] focus:bg-white"
+            />
+            @if (searchControl.value.length > 0) {
+              <button
+                type="button"
+                (click)="clearSearch()"
+                aria-label="Limpiar búsqueda"
+                class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">close</mat-icon>
+              </button>
+            } @else {
+              <mat-icon
+                aria-hidden="true"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 !text-[18px] !w-[18px] !h-[18px] pointer-events-none"
+              >
+                search
+              </mat-icon>
+            }
+          </div>
+
+          @if (store.hasActiveFilters()) {
+            <button
+              type="button"
+              (click)="clearFilters()"
+              title="Restablecer todos los filtros"
+              class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">filter_alt_off</mat-icon>
+              <span class="hidden sm:inline">Limpiar</span>
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TABLERO KANBAN (4 COLUMNAS VERTICALES DEL MISMO ANCHO) -->
+    <section
+      aria-label="Tablero Kanban de Producción"
+      cdkDropListGroup
+      class="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch min-h-[460px]"
+    >
+      @for (col of columns; track col.id) {
+        @let columnOrders = store.getOrdersForStage(col.id);
+        <div class="bg-white border border-slate-200 rounded-xl flex flex-col overflow-hidden shadow-2xs">
+          <!-- Encabezado de Columna -->
+          <div
+            [class]="
+              'px-3.5 py-3 flex items-center justify-between gap-2 border-b ' +
+              (col.id === 'done'
+                ? 'bg-[#14532D] border-emerald-900 text-white'
+                : 'bg-[#143352] border-slate-800 text-white')
+            "
+          >
+            <div class="min-w-0">
+              <h2 class="text-sm font-bold tracking-wider uppercase truncate">
+                {{ col.title }}
+              </h2>
+              @if (col.subtitle) {
+                <p
+                  [class]="
+                    'mt-0.5 font-mono text-[11px] font-semibold tracking-wide ' +
+                    (store.isWipLimitReached() ? 'text-amber-300' : 'text-slate-300')
+                  "
+                >
+                  {{ col.subtitle }}
+                  @if (store.isWipLimitReached()) {
+                    <span> (LLENO)</span>
+                  }
+                </p>
+              }
+            </div>
+
+            <span
+              [class]="
+                'inline-flex items-center justify-center min-w-[30px] h-[30px] px-2 rounded-md font-mono text-sm font-bold tabular-nums border ' +
+                (col.id === 'in_progress' && store.isWipLimitReached()
+                  ? 'bg-amber-400 text-slate-950 border-amber-300'
+                  : col.id === 'done'
+                    ? 'bg-emerald-700/80 text-white border-emerald-500/60'
+                    : 'bg-white/15 text-white border-white/25')
+              "
+              [attr.aria-label]="'Cantidad en ' + col.title + ': ' + columnOrders.length"
+            >
+              {{ columnOrders.length }}
+            </span>
+          </div>
+
+          <!-- Lista Drag & Drop -->
+          <div
+            cdkDropList
+            [id]="'col-' + col.id"
+            [cdkDropListData]="columnOrders"
+            (cdkDropListDropped)="onDrop($event, col.id)"
+            class="kanban-drop-list kanban-scroll flex-1 p-3 space-y-2.5 overflow-y-auto min-h-[260px] max-h-[62vh] bg-slate-50/40"
+          >
+            @for (order of columnOrders; track order.id) {
+              <div cdkDrag [cdkDragData]="order" class="kanban-card-wrapper">
+                <app-order-card
+                  [order]="order"
+                  (selectOrder)="openEditModal($event)"
+                  (advanceOrder)="handleAdvanceOrder($event)"
+                />
+              </div>
+            } @empty {
+              <div class="h-full min-h-[160px] rounded-lg border border-dashed border-slate-200 bg-white/60 flex flex-col items-center justify-center p-4 text-center">
+                <mat-icon class="text-slate-300 !text-[28px] !w-[28px] !h-[28px] mb-1.5">
+                  inbox
+                </mat-icon>
+                <p class="text-xs font-medium text-slate-500">
+                  Sin órdenes en {{ col.title }}
+                </p>
+                @if (store.hasActiveFilters()) {
+                  <p class="mt-0.5 text-[11px] text-slate-400">
+                    Ajusta los filtros para ver más resultados.
+                  </p>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- 4. INDICADORES INFERIORES -->
+    <section
+      aria-label="Indicadores de producción"
+      class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"
+    >
+      <div class="bg-white border border-slate-200 rounded-xl px-5 py-3.5 flex items-center justify-between shadow-2xs">
+        <span class="text-xs sm:text-sm font-bold tracking-wide text-[#0F2942]">
+          TOTAL ÓRDENES:
+        </span>
+        <span class="font-mono text-xl sm:text-2xl font-bold text-[#0F2942] tabular-nums">
+          {{ store.totalOrdersCount() }}
+        </span>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl px-5 py-3.5 flex items-center justify-between shadow-2xs">
+        <div class="flex items-center gap-2">
+          <span class="text-xs sm:text-sm font-bold tracking-wide text-[#0F2942]">
+            EN PROCESO:
+          </span>
+          <span class="font-mono text-[11px] font-semibold text-slate-500 tabular-nums">
+            (WIP MÁX {{ wipLimit }})
+          </span>
+        </div>
+        <span
+          [class]="
+            'font-mono text-xl sm:text-2xl font-bold tabular-nums ' +
+            (store.isWipLimitReached() ? 'text-amber-600' : 'text-[#0F2942]')
+          "
+        >
+          {{ store.inProgressCount() }}
+        </span>
+      </div>
+
+      <div class="bg-white border border-emerald-200 rounded-xl px-5 py-3.5 flex items-center justify-between shadow-2xs">
+        <span class="text-xs sm:text-sm font-bold tracking-wide text-emerald-800">
+          TERMINADAS:
+        </span>
+        <span class="font-mono text-xl sm:text-2xl font-bold text-emerald-700 tabular-nums">
+          {{ store.doneCount() }}
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL NUEVA ORDEN / EDICIÓN -->
+  <app-order-modal
+    [isOpen]="modalOpen()"
+    [mode]="modalMode()"
+    [order]="selectedOrder()"
+    [nextCode]="store.nextOrderCode()"
+    [availableLines]="store.availableLines()"
+    (closeModal)="closeModal()"
+    (saveOrder)="handleSaveOrder($event)"
+    (deleteOrder)="handleDeleteOrder($event)"
+  />
+
+  <!-- NOTIFICACIONES TOAST -->
+  <app-toast-container />
+</div>
